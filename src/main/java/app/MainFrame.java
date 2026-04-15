@@ -6,6 +6,7 @@ import facade.MissionAnalysisFacade;
 import reporter.Report;
 
 import javax.swing.*;
+import javax.swing.filechooser.FileFilter;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import java.awt.*;
 import java.io.File;
@@ -143,8 +144,32 @@ public class MainFrame extends JFrame {
     private void selectFile() {
         JFileChooser fileChooser = new JFileChooser(System.getProperty("user.home") + "/Documents/mephi/Java/laba_2/missions");
         fileChooser.setDialogTitle("Выберите файл миссии");
-        fileChooser.setFileFilter(new FileNameExtensionFilter(
-                "Файлы миссий (JSON, XML, TXT, YAML, None)", "json", "xml", "txt", "yaml"));
+        fileChooser.setFileFilter(new FileFilter() {
+            @Override
+            public boolean accept(File f) {
+                if (f.isDirectory()) {
+                    return true;  // Показываем директории
+                }
+
+                String fileName = f.getName();
+                // Проверяем расширения
+                if (fileName.toLowerCase().endsWith(".json") ||
+                        fileName.toLowerCase().endsWith(".xml") ||
+                        fileName.toLowerCase().endsWith(".txt") ||
+                        fileName.toLowerCase().endsWith(".yaml") ||
+                        fileName.toLowerCase().endsWith(".yml")) {
+                    return true;
+                }
+
+                // Проверяем файлы без расширения
+                return !fileName.contains(".");
+            }
+
+            @Override
+            public String getDescription() {
+                return "Файлы миссий (JSON, XML, TXT, YAML, YML, без расширения)";
+            }
+        });
         fileChooser.setAcceptAllFileFilterUsed(false);
 
         int result = fileChooser.showOpenDialog(this);

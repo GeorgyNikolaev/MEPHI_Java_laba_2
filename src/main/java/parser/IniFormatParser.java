@@ -1,21 +1,17 @@
 package parser;
 
-import domain.Mission;
 import exception.MissionParsingException;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
-class IniFormatParser extends TextFormatParser {
-    @Override
-    public boolean supports(String content) {
-        return content.contains("[MISSION]") || content.contains("[CURSE]");
-    }
+/**
+ * Парсер INI-формата с корректной обработкой коллекций.
+ * Секции [SORCERER], [TECHNIQUE] и т.д. автоматически маппятся на plural-ключи.
+ */
+public class IniFormatParser extends MissionParser {
 
     @Override
     public Map<String, Object> parseToMap(Path file) throws MissionParsingException {
@@ -30,7 +26,7 @@ class IniFormatParser extends TextFormatParser {
     @SuppressWarnings("unchecked")
     private Map<String, Object> parseIniToMap(String content) {
         Map<String, Object> result = new HashMap<>();
-        Map<String, List<Map<String, String>>> multiSections = new HashMap<>();
+        Map<String, List<Map<String, String>>> collections = new HashMap<>();
 
         String currentSection = null;
         Map<String, String> currentData = new HashMap<>();
@@ -44,10 +40,10 @@ class IniFormatParser extends TextFormatParser {
             // Секция [NAME]
             if (line.startsWith("[") && line.endsWith("]")) {
                 // Сохраняем предыдущую секцию
-                if (currentSection != null) {
-                    saveSection(result, multiSections, currentSection, currentData);
+                if (currentSection != null && !currentData.isEmpty()) {
+                    saveSection(result, collections, currentSection, currentData);
                 }
-                currentSection = line.substring(1, line.length() - 1).trim();
+                currentSection = line.substring(1, line.length() - 1).trim().toUpperCase();
                 currentData = new HashMap<>();
                 continue;
             }
@@ -62,31 +58,46 @@ class IniFormatParser extends TextFormatParser {
         }
 
         // Сохраняем последнюю секцию
-        if (currentSection != null) {
-            saveSection(result, multiSections, currentSection, currentData);
+        if (currentSection != null && !currentData.isEmpty()) {
+            saveSection(result, collections, currentSection, currentData);
         }
 
-        // Добавляем повторяющиеся секции как списки
-        for (Map.Entry<String, List<Map<String, String>>> entry : multiSections.entrySet()) {
-            result.put(entry.getKey().toLowerCase(), entry.getValue());
+        // Добавляем коллекции в результат
+        for (Map.Entry<String, List<Map<String, String>>> entry : collections.entrySet()) {
+            result.put(entry.getKey(), entry.getValue());
+        }
+
+        if (result.containsKey("mission")) {
+            Map<String, Object> mission = (Map<String, Object>) result.get("mission");
+
+            // Удаляем mission и добавляем его содержимое
+            result.remove("mission");
+            result.putAll(mission);
         }
 
         return result;
     }
 
+    /**
+     * Сохраняет секцию: либо как одиночный объект, либо как элемент коллекции
+     */
     private void saveSection(Map<String, Object> result,
-                             Map<String, List<Map<String, String>>> multiSections,
+                             Map<String, List<Map<String, String>>> collections,
                              String sectionName,
                              Map<String, String> data) {
-        String key = sectionName.toLowerCase();
 
-        // Проверяем, повторяющаяся ли секция
-        if (result.containsKey(key) || multiSections.containsKey(key)) {
-            // Это повторяющаяся секция (SORCERER, TECHNIQUE, и т.д.)
-            multiSections.computeIfAbsent(key, k -> new ArrayList<>()).add(data);
-        } else if (!data.isEmpty()) {
-            // Уникальная секция (MISSION, CURSE, и т.д.)
+        // Уникальная секция — сохраняем как есть
+        String key = sectionName.toLowerCase();
+        if (!result.containsKey(key)) {
             result.put(key, data);
+        } else {
+            // Если ключ уже есть — превращаем в коллекцию
+            List<Map<String, String>> list = new ArrayList<>();
+            @SuppressWarnings("unchecked")
+            Map<String, String> existing = (Map<String, String>) result.get(key);
+            list.add(existing);
+            list.add(data);
+            result.put(key, list);
         }
     }
 }

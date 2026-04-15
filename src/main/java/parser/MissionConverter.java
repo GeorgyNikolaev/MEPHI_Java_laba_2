@@ -78,7 +78,7 @@ public class MissionConverter {
     private static List<Sorcerer> parseSorcerers(Map<String, Object> data) throws MissionParsingException {
         List<Sorcerer> sorcerers = new ArrayList<>();
 
-        Object sorcerersObj = data.get("sorcerers");
+        Object sorcerersObj = getWithPluralFallback(data, "sorcerer");
         if (sorcerersObj instanceof List) {
             List<Map<String, Object>> sorcerersList = (List<Map<String, Object>>) sorcerersObj;
 
@@ -158,7 +158,7 @@ public class MissionConverter {
 
         List<TechniqueUsage> techniques = new ArrayList<>();
 
-        Object techniquesObj = data.get("techniques");
+        Object techniquesObj = getWithPluralFallback(data, "technique");
         if (techniquesObj instanceof List) {
             List<Map<String, Object>> techniquesList = (List<Map<String, Object>>) techniquesObj;
 
@@ -311,6 +311,38 @@ public class MissionConverter {
 
     // ================= Утилиты =================
 
+    /**
+     * Получает значение по ключу, пробуя также plural-вариант
+     */
+    @SuppressWarnings("unchecked")
+    private static Object getWithPluralFallback(Map<String, Object> data, String singularKey) {
+        // Сначала пробуем как есть
+        Object value = data.get(singularKey);
+        if (value != null) return value;
+
+        // Пробуем plural-варианты
+        String plural = toPlural(singularKey);
+        if (!plural.equals(singularKey)) {
+            value = data.get(plural);
+            if (value != null) return value;
+        }
+
+        return null;
+    }
+
+    /**
+     * Простая эвристика для plural-формы
+     */
+    private static String toPlural(String singular) {
+        if (singular.endsWith("y")) {
+            return singular.substring(0, singular.length() - 1) + "ies";
+        } else if (singular.endsWith("s") || singular.endsWith("x") || singular.endsWith("z")) {
+            return singular + "es";
+        } else {
+            return singular + "s";
+        }
+    }
+
     private static LocalDateTime parseTimestamp(String value) {
         // ISO-8601
         if (value.contains("T")) {
@@ -411,15 +443,38 @@ public class MissionConverter {
         }
     }
 
-    private static LocalDate getDate(Map<String, Object> data, String key, boolean required)
+    protected static LocalDate getDate(Map<String, Object> data, String key, boolean required)
             throws MissionParsingException {
-        String value = getString(data, key, required);
-        if (value == null) return null;
+        Object value = getNestedValue(data, key);
+        if (value == null) {
+            if (required) throw new MissionParsingException("Отсутствует обязательное поле: " + key);
+            return null;
+        }
 
+        // 1. Если уже LocalDate
+        if (value instanceof LocalDate) return (LocalDate) value;
+
+        // 2. Если java.util.Date (от SnakeYAML или других библиотек)
+        if (value instanceof java.util.Date) {
+            return ((java.util.Date) value).toInstant()
+                    .atZone(java.time.ZoneId.systemDefault())
+                    .toLocalDate();
+        }
+
+        // 3. Если Instant
+        if (value instanceof java.time.Instant) {
+            return ((java.time.Instant) value).atZone(java.time.ZoneId.systemDefault()).toLocalDate();
+        }
+
+        // 4. По умолчанию считаем строкой
+        String strVal = value.toString().trim();
         try {
-            return LocalDate.parse(value);
+            return LocalDate.parse(strVal);
         } catch (Exception e) {
-            throw new MissionParsingException("Неверный формат даты в поле " + key + ": " + value);
+            if (required) {
+                throw new MissionParsingException("Неверный формат даты в поле " + key + ": " + strVal);
+            }
+            return null;
         }
     }
 

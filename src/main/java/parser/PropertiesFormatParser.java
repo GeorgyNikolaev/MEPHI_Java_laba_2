@@ -62,7 +62,7 @@ public class PropertiesFormatParser extends TextFormatParser {
 
         if (matcher.matches()) {
             // Ключ с индексом: sorcerer[0].name
-            String collectionName = matcher.group(1) + "s";
+            String collectionName = matcher.group(1);
             int index = Integer.parseInt(matcher.group(2));
             String innerKey = matcher.group(3);
 

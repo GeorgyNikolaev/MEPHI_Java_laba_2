@@ -1,9 +1,9 @@
 package parser;
 
 import exception.MissionParsingException;
-import org.yaml.snakeyaml.LoaderOptions;
 import org.yaml.snakeyaml.Yaml;
 import org.yaml.snakeyaml.constructor.SafeConstructor;
+import org.yaml.snakeyaml.LoaderOptions;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -11,13 +11,14 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
 
-/**
- * Парсер YAML-формата.
- * Использует SnakeYAML для безопасного парсинга в Map.
- */
 public class YamlMissionParser extends MissionParser {
 
-    private final Yaml yaml = new Yaml(new SafeConstructor(new LoaderOptions()));
+    private final Yaml yaml;
+
+    public YamlMissionParser() {
+        LoaderOptions options = new LoaderOptions();
+        this.yaml = new Yaml(new SafeConstructor(options));
+    }
 
     @Override
     @SuppressWarnings("unchecked")

@@ -30,7 +30,7 @@ public class DelimitedLogParser extends MissionParser {
     private Map<String, Object> parseLogToMap(List<String> lines) {
         Map<String, Object> result = new HashMap<>();
         List<Map<String, String>> timeline = new ArrayList<>();
-        List<String> sorcerers = new ArrayList<>();
+        List<Map<String, String>> sorcerers = new ArrayList<>();
         List<Map<String, String>> techniques = new ArrayList<>();
         List<String> enemyActions = new ArrayList<>();
 
@@ -60,7 +60,7 @@ public class DelimitedLogParser extends MissionParser {
 
         // Добавляем собранные блоки
         if (!curse.isEmpty()) result.put("curse", curse);
-        if (!sorcerers.isEmpty()) result.put("sorcerers", parseSorcerersList(sorcerers));
+        if (!sorcerers.isEmpty()) result.put("sorcerers", sorcerers);
         if (!techniques.isEmpty()) result.put("techniques", techniques);
         if (!timeline.isEmpty()) result.put("operationTimeline", timeline);
         if (!enemyActions.isEmpty()) result.put("enemyActions", enemyActions);
@@ -80,20 +80,11 @@ public class DelimitedLogParser extends MissionParser {
         if (parts.length >= 3) curse.put("threatLevel", parts[2]);
     }
 
-    private String parseSorcerer(String[] parts) {
-        // Простой вариант: возвращаем имя, детали можно распарсить отдельно
-        return parts.length >= 2 ? parts[1] : "";
-    }
-
-    private List<Map<String, String>> parseSorcerersList(List<String> sorcerers) {
-        List<Map<String, String>> result = new ArrayList<>();
-        for (String s : sorcerers) {
-            // Упрощённо: только имя
-            Map<String, String> sorcerer = new HashMap<>();
-            sorcerer.put("name", s);
-            result.add(sorcerer);
-        }
-        return result;
+    private Map<String, String> parseSorcerer(String[] parts) {
+        Map<String, String> sorcerer = new HashMap<>();
+        if (parts.length >= 2) sorcerer.put("name", parts[1]);
+        if (parts.length >= 3) sorcerer.put("rank", parts[2]);
+        return sorcerer;
     }
 
     private Map<String, String> parseTechnique(String[] parts) {

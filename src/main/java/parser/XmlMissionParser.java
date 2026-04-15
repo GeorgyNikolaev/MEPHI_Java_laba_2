@@ -6,14 +6,11 @@ import org.w3c.dom.*;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * Универсальный парсер XML.
- * Конвертирует XML → Map, корректно обрабатывая списки элементов.
+ * Корректно обрабатывает списки: <sorcerers><sorcerer>...</sorcerer></sorcerers> → List
  */
 public class XmlMissionParser extends MissionParser {
 
@@ -39,13 +36,14 @@ public class XmlMissionParser extends MissionParser {
 
     /**
      * Рекурсивно конвертирует элемент в Map или List
+     * Ключевое исправление: если элемент содержит только повторяющиеся дочерние элементы
+     * одного типа — возвращаем список напрямую, без лишней обёртки
      */
     @SuppressWarnings("unchecked")
     private Object elementToMap(Element element) {
-        String tagName = element.getTagName();
         NodeList children = element.getChildNodes();
 
-        // Считаем текстовые и элементные дети
+        // Собираем элементные и текстовые дети
         List<Element> elementChildren = new ArrayList<>();
         StringBuilder textContent = new StringBuilder();
 
@@ -61,38 +59,40 @@ public class XmlMissionParser extends MissionParser {
             }
         }
 
-        // Если есть только текст — возвращаем строку
+        // Если только текст — возвращаем строку
         if (elementChildren.isEmpty()) {
             String text = textContent.toString().trim();
-            return text.isEmpty() ? Map.of() : text;
+            return text.isEmpty() ? "" : text;
         }
 
-        // Если есть вложенные элементы
-        Map<String, Object> result = new HashMap<>();
+        // 🔥 КЛЮЧЕВОЕ ИСПРАВЛЕНИЕ: если все дети имеют одинаковый тег — это список!
+        String firstTag = elementChildren.get(0).getTagName();
+        boolean allSameTag = elementChildren.stream()
+                .allMatch(e -> e.getTagName().equals(firstTag));
 
-        // Группируем дети по тегам
+        if (allSameTag && elementChildren.size() > 1) {
+            // Возвращаем список значений напрямую
+            List<Object> list = new ArrayList<>();
+            for (Element child : elementChildren) {
+                list.add(elementToMap(child));
+            }
+            return list;
+        }
+
+        // Иначе — группируем по тегам в Map
+        Map<String, Object> result = new HashMap<>();
         Map<String, List<Object>> grouped = new HashMap<>();
 
         for (Element child : elementChildren) {
             String childTag = child.getTagName();
             Object childValue = elementToMap(child);
-
             grouped.computeIfAbsent(childTag, k -> new ArrayList<>()).add(childValue);
         }
 
-        // Для каждого тега: если один элемент — кладём как есть, если много — в список
+        // Для каждого тега: один элемент → как есть, много → список
         for (Map.Entry<String, List<Object>> entry : grouped.entrySet()) {
             List<Object> values = entry.getValue();
-            if (values.size() == 1) {
-                result.put(entry.getKey(), values.get(0));
-            } else {
-                result.put(entry.getKey(), values);
-            }
-        }
-
-        // Если у элемента есть и текст, и дети — добавляем текст как #text
-        if (!textContent.toString().trim().isEmpty() && !result.isEmpty()) {
-            result.put("#text", textContent.toString().trim());
+            result.put(entry.getKey(), values.size() == 1 ? values.get(0) : values);
         }
 
         return result;

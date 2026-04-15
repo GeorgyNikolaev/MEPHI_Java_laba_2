@@ -4,7 +4,7 @@ import java.nio.file.Path;
 
 public class MissionParserFactory {
 
-    public static MissionParser getParser(Path file) {
+    public MissionParser getParser(Path file) {
         String name = file.toString().toLowerCase();
 
         return switch (getExtension(name)) {
@@ -15,7 +15,7 @@ public class MissionParserFactory {
         };
     }
 
-    private static String getExtension(String filename) {
+    private String getExtension(String filename) {
         int lastDot = filename.lastIndexOf('.');
         if (lastDot == -1) return "";
         return filename.substring(lastDot + 1);

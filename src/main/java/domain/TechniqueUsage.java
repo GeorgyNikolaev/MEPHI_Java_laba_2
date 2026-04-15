@@ -1,6 +1,6 @@
 package domain;
 
-public record TechniqueUsage(Technique technique, Sorcerer owner, long damage) {
+public record TechniqueUsage(Technique technique, Sorcerer owner, Long damage) {
 
     @Override
     public String toString() {

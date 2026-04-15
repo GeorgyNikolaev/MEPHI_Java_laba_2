@@ -10,7 +10,7 @@ public record Mission(
         LocalDate date,
         String location,
         MissionOutcome outcome,
-        long damageCost,
+        Long damageCost,
         Curse curse,
         List<Sorcerer> sorcerers,
         List<TechniqueUsage> techniques,

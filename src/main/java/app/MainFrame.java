@@ -110,7 +110,7 @@ public class MainFrame extends JFrame {
 
         // Текстовая область для отчета
         outputArea = new JTextArea();
-        outputArea.setFont(new Font("Consolas", Font.PLAIN, 13));
+        outputArea.setFont(new Font("PT Mono", Font.PLAIN, 13));
         outputArea.setEditable(false);
         outputArea.setLineWrap(true);
         outputArea.setWrapStyleWord(true);

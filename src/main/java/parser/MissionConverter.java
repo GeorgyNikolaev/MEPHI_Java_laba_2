@@ -16,7 +16,10 @@ public class MissionConverter {
     public static Mission convertToMission(Map<String, Object> data) throws MissionParsingException {
         // 2. Создание миссии
         Mission mission = new Mission();
-        System.out.println(data);
+        for (Map.Entry<?, ?> entry : data.entrySet()) {
+            System.out.printf("%-15s : %s%n", entry.getKey(), entry.getValue());
+        }
+        System.out.println("-".repeat(10));
 
         // 3. Заполнение основных полей
         mission.setMissionId(getString(data, "missionId", true));

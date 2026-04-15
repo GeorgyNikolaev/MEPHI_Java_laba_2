@@ -144,7 +144,7 @@ public class MainFrame extends JFrame {
         JFileChooser fileChooser = new JFileChooser(System.getProperty("user.home") + "/Documents/mephi/Java/laba_2/missions");
         fileChooser.setDialogTitle("Выберите файл миссии");
         fileChooser.setFileFilter(new FileNameExtensionFilter(
-                "Файлы миссий (JSON, XML, TXT)", "json", "xml", "txt"));
+                "Файлы миссий (JSON, XML, TXT, YAML, None)", "json", "xml", "txt", "yaml"));
         fileChooser.setAcceptAllFileFilterUsed(false);
 
         int result = fileChooser.showOpenDialog(this);

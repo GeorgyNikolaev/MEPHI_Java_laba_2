@@ -1,89 +1,96 @@
 package parser;
 
-import domain.*;
-import enums.*;
 import exception.MissionParsingException;
-
 import org.w3c.dom.*;
+
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
-
 import java.nio.file.Path;
-import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
-
-public class XmlMissionParser extends MissionParser{
+/**
+ * Универсальный парсер XML.
+ * НЕ знает о структуре миссии — только конвертирует XML в Map.
+ */
+public class XmlMissionParser extends MissionParser {
 
     @Override
-    public Mission parse(Path file) throws MissionParsingException {
+    public Map<String, Object> parseToMap(Path file) throws MissionParsingException {
         try {
-            DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
+            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+            factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+            factory.setFeature("http://xml.org/sax/features/external-general-entities", false);
+            factory.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
+            factory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
+
+            DocumentBuilder builder = factory.newDocumentBuilder();
             Document doc = builder.parse(file.toFile());
-            Element root = doc.getDocumentElement();
+            doc.getDocumentElement().normalize();
 
-            String missionId = getTextContent(root, "missionId", true);
-            LocalDate date = LocalDate.parse(getTextContent(root, "date", true));
-            String location = getTextContent(root, "location", true);
-            MissionOutcome outcome = parseOutcome(getTextContent(root, "outcome", false));
-            long damageCost = parseLongSafe(getTextContent(root, "damageCost", false));
-            String comment = getTextContent(root, "note", false);
+            // Конвертируем корневой элемент в Map
+            return elementToMap(doc.getDocumentElement());
 
-            // curse
-            Curse curse = null;
-            NodeList curseNodes = root.getElementsByTagName("curse");
-            if (curseNodes.getLength() > 0) {
-                Element cEl = (Element) curseNodes.item(0);
-                String cname = getTextContent(cEl, "name", true);
-                ThreatLevel tLevel = parseThreatLevel(getTextContent(cEl, "threatLevel", false));
-                curse = new Curse(cname, tLevel);
-            }
-
-            // sorcerers
-            List<Sorcerer> sorcerers = new ArrayList<>();
-            NodeList sNodes = root.getElementsByTagName("sorcerer");
-            for (int i = 0; i < sNodes.getLength(); i++) {
-                Element sEl = (Element) sNodes.item(i);
-                String name = getTextContent(sEl, "name", true);
-                SorcererRank rank = parseSorcererRank(getTextContent(sEl, "rank", false));
-                sorcerers.add(new Sorcerer(name, rank));
-            }
-
-            // techniques
-            List<TechniqueUsage> techniques = new ArrayList<>();
-            NodeList tNodes = root.getElementsByTagName("technique");
-            for (int i = 0; i < tNodes.getLength(); i++) {
-                Element tEl = (Element) tNodes.item(i);
-                String tname = getTextContent(tEl, "name", true);
-                TechniqueType ttype = parseTechniqueType(getTextContent(tEl, "type", false));
-                String ownerName = getTextContent(tEl, "owner", false);
-                long damage = parseLongSafe(getTextContent(tEl, "damage", false));
-
-                Technique technique = new Technique(tname, ttype);
-                Sorcerer owner = findSorcererByName(sorcerers, ownerName);
-                if (owner == null && ownerName != null) {
-                    owner = new Sorcerer(ownerName, null);
-                    sorcerers.add(owner);
-                }
-                techniques.add(new TechniqueUsage(technique, owner, damage));
-            }
-
-            return new Mission(missionId, date, location, outcome, damageCost, curse, sorcerers, techniques, comment);
-
-        } catch (MissionParsingException e) {
-            throw e;
         } catch (Exception e) {
-            throw new MissionParsingException("Ошибка парсинга XML: " + e.getMessage(), e);
+            throw new MissionParsingException("Ошибка парсинга XML: " + file, e);
         }
     }
 
-    private String getTextContent(Element parent, String tag, boolean required) throws MissionParsingException {
-        NodeList nodes = parent.getElementsByTagName(tag);
-        if (nodes.getLength() == 0) {
-            if (required) throw new MissionParsingException("Missing required tag: " + tag);
-            return "";
+    /**
+     * Рекурсивно конвертирует XML-элемент в Map
+     */
+    @SuppressWarnings("unchecked")
+    private Map<String, Object> elementToMap(Element element) {
+        Map<String, Object> result = new HashMap<>();
+
+        NodeList children = element.getChildNodes();
+
+        for (int i = 0; i < children.getLength(); i++) {
+            Node child = children.item(i);
+
+            if (child.getNodeType() != Node.ELEMENT_NODE) {
+                continue;
+            }
+
+            Element childElem = (Element) child;
+            String tagName = childElem.getTagName();
+
+            // Рекурсивно обрабатываем вложенные элементы
+            Map<String, Object> childMap = elementToMap(childElem);
+
+            // Если есть текстовое содержимое и нет вложенных элементов — возвращаем строку
+            String textContent = childElem.getTextContent().trim();
+            boolean hasElementChildren = false;
+
+            NodeList subChildren = childElem.getChildNodes();
+            for (int j = 0; j < subChildren.getLength(); j++) {
+                if (subChildren.item(j).getNodeType() == Node.ELEMENT_NODE) {
+                    hasElementChildren = true;
+                    break;
+                }
+            }
+
+            Object value = hasElementChildren ? childMap :
+                    (textContent.isEmpty() ? childMap : textContent);
+
+            // Обработка повторяющихся элементов (списки)
+            if (result.containsKey(tagName)) {
+                Object existing = result.get(tagName);
+                if (existing instanceof List) {
+                    ((List<Object>) existing).add(value);
+                } else {
+                    List<Object> list = new ArrayList<>();
+                    list.add(existing);
+                    list.add(value);
+                    result.put(tagName, list);
+                }
+            } else {
+                result.put(tagName, value);
+            }
         }
-        return nodes.item(0).getTextContent();
+
+        return result;
     }
 }

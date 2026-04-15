@@ -32,4 +32,8 @@ public class MissionAnalysisFacade {
         MissionReporter reporter = reportFactory.createReporter(reportType);
         return reporter.generate(mission);
     }
+
+    public Report processMission(Path file) throws MissionParsingException {
+        return processMission(file, ReportType.DETAILED);
+    }
 }

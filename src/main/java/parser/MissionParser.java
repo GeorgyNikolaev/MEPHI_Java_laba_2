@@ -10,9 +10,16 @@ import exception.MissionParsingException;
 
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 
 public abstract class MissionParser {
-    public abstract Mission parse(Path file) throws MissionParsingException;
+
+    public abstract Map<String, Object> parseToMap(Path file) throws MissionParsingException;
+
+    public Mission parse(Path file) throws MissionParsingException {
+        Map<String, Object> rawData = parseToMap(file);
+        return MissionConverter.convertToMission(rawData);
+    }
 
     protected long parseLongSafe(String raw) {
         return parseLongSafe(raw, 0L);
@@ -55,7 +62,7 @@ public abstract class MissionParser {
     protected Sorcerer findSorcererByName(List<Sorcerer> list, String name) {
         if (name == null) return null;
         for (Sorcerer s : list) {
-            if (s.name() != null && s.name().equals(name)) return s;
+            if (s.getName() != null && s.getName().equals(name)) return s;
         }
         return null;
     }

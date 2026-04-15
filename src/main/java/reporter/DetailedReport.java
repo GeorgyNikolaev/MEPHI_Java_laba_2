@@ -16,44 +16,44 @@ public class DetailedReport implements MissionReporter {
 
         // Основная информация
         sb.append("┌─ ОСНОВНАЯ ИНФОРМАЦИЯ ────────────────────┐\n");
-        sb.append("ID миссии: ").append(mission.missionId()).append("\n");
-        sb.append("Дата: ").append(mission.date()).append("\n");
-        sb.append("Локация: ").append(mission.location()).append("\n");
-        sb.append("Результат: ").append(mission.outcome()).append("\n");
-        if (mission.damageCost() != null) {
-            sb.append("Ущерб: ").append(mission.damageCost()).append("\n");
+        sb.append("ID миссии: ").append(mission.getMissionId()).append("\n");
+        sb.append("Дата: ").append(mission.getDate()).append("\n");
+        sb.append("Локация: ").append(mission.getLocation()).append("\n");
+        sb.append("Результат: ").append(mission.getOutcome()).append("\n");
+        if (mission.getDamageCost() != null) {
+            sb.append("Ущерб: ").append(mission.getDamageCost()).append("\n");
         }
-        sb.append("Комментарий: ").append(mission.comment() != null ?
-                mission.comment() : "нет").append("\n");
+        sb.append("Комментарий: ").append(mission.getComment() != null ?
+                mission.getComment() : "нет").append("\n");
         sb.append("└────────────────────────────────────────────┘\n\n");
 
         // Проклятие
         sb.append("┌─ ИНФОРМАЦИЯ О ПРОКЛЯТИИ ─────────────────┐\n");
-        sb.append("Название: ").append(mission.curse().name()).append("\n");
-        sb.append("Уровень угрозы: ").append(mission.curse().threatLevel()).append("\n");
+        sb.append("Название: ").append(mission.getCurse().getName()).append("\n");
+        sb.append("Уровень угрозы: ").append(mission.getCurse().getThreatLevel()).append("\n");
         sb.append("└────────────────────────────────────────────┘\n\n");
 
         // Участники
-        if (mission.sorcerers() != null && !mission.sorcerers().isEmpty()) {
+        if (mission.getSorcerers() != null && !mission.getSorcerers().isEmpty()) {
             sb.append("┌─ УЧАСТНИКИ МИССИИ ─────────────────────┐\n");
-            for (Sorcerer sorcerer : mission.sorcerers()) {
-                sb.append("• ").append(sorcerer.name())
-                        .append(" (").append(sorcerer.rank()).append(")\n");
+            for (Sorcerer sorcerer : mission.getSorcerers()) {
+                sb.append("• ").append(sorcerer.getName())
+                        .append(" (").append(sorcerer.getRank()).append(")\n");
             }
             sb.append("└────────────────────────────────────────────┘\n\n");
         }
 
         // Техники
-        if (mission.techniques() != null && !mission.techniques().isEmpty()) {
+        if (mission.getTechniques() != null && !mission.getTechniques().isEmpty()) {
             sb.append("┌─ ИСПОЛЬЗОВАННЫЕ ТЕХНИКИ ───────────────────┐\n");
-            for (TechniqueUsage technique : mission.techniques()) {
-                sb.append("• ").append(technique.technique().name())
-                        .append(" (").append(technique.technique().type()).append(")\n");
-                if (technique.owner() != null) {
-                    sb.append("  Владелец: ").append(technique.owner().name()).append("\n");
+            for (TechniqueUsage technique : mission.getTechniques()) {
+                sb.append("• ").append(technique.getTechnique().getName())
+                        .append(" (").append(technique.getTechnique().getType()).append(")\n");
+                if (technique.getOwner() != null) {
+                    sb.append("  Владелец: ").append(technique.getOwner().getName()).append("\n");
                 }
-                if (technique.damage() != null) {
-                    sb.append("  Урон: ").append(technique.damage()).append("\n");
+                if (technique.getDamage() != null) {
+                    sb.append("  Урон: ").append(technique.getDamage()).append("\n");
                 }
             }
             sb.append("└────────────────────────────────────────────┘\n");

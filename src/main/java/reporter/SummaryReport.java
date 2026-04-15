@@ -10,15 +10,15 @@ public class SummaryReport implements MissionReporter {
     public Report generate(Mission mission) {
         StringBuilder sb = new StringBuilder();
         sb.append("=== КРАТКИЙ ОТЧЕТ О МИССИИ ===\n\n");
-        sb.append("ID миссии: ").append(mission.missionId()).append("\n");
-        sb.append("Дата: ").append(mission.date()).append("\n");
-        sb.append("Локация: ").append(mission.location()).append("\n");
-        sb.append("Результат: ").append(mission.outcome()).append("\n");
-        sb.append("Проклятие: ").append(mission.curse().name())
-                .append(" (").append(mission.curse().threatLevel()).append(")\n");
+        sb.append("ID миссии: ").append(mission.getMissionId()).append("\n");
+        sb.append("Дата: ").append(mission.getDate()).append("\n");
+        sb.append("Локация: ").append(mission.getLocation()).append("\n");
+        sb.append("Результат: ").append(mission.getOutcome()).append("\n");
+        sb.append("Проклятие: ").append(mission.getCurse().getName())
+                .append(" (").append(mission.getCurse().getThreatLevel()).append(")\n");
 
-        if (mission.sorcerers() != null && !mission.sorcerers().isEmpty()) {
-            sb.append("Участников: ").append(mission.sorcerers().size()).append("\n");
+        if (mission.getSorcerers() != null && !mission.getSorcerers().isEmpty()) {
+            sb.append("Участников: ").append(mission.getSorcerers().size()).append("\n");
         }
 
         return new Report(sb.toString(), ReportType.SUMMARY);

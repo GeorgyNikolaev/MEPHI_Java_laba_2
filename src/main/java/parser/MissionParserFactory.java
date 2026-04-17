@@ -14,7 +14,7 @@ public class MissionParserFactory {
             case "json" -> new JsonMissionParser();
             case "xml" -> new XmlMissionParser();
             case "yaml", "yml" -> new YamlMissionParser();
-            case "txt", "text", "ini", "properties", "log" -> new TextMissionParser();
+            case "txt" -> new TextMissionParser();
             case "" -> {
                 // Файл без расширения — пробуем определить по содержимому
                 yield detectParserByContent(file);

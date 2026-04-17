@@ -5,13 +5,8 @@ import exception.MissionParsingException;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.LocalDateTime;
 import java.util.*;
 
-/**
- * Парсер лог-формата с разделителем |
- * Пример: MISSION_CREATED|M-2024-031|2024-12-02|Токио, район Асакуса
- */
 public class DelimitedLogParser extends MissionParser {
 
     private static final String DELIMITER = "\\|";

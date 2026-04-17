@@ -76,7 +76,7 @@ public class RiskReport implements MissionReporter {
             totalWeight += r.weight();
         }
         sb.append("-".repeat(85)).append("\n");
-        sb.append("ИТОГОВЫЙ ИНДЕКС РИСКА: ").append(totalWeight).append(" / ").append(risks.size() * 3).append("\n\n");
+        sb.append("ИТОГОВЫЙ ИНДЕКС РИСКА: ").append(totalWeight).append("\n\n");
 
         // Рекомендации
         sb.append("🛡️ РЕКОМЕНДАЦИИ ПО СНИЖЕНИЮ РИСКОВ\n");

@@ -5,10 +5,7 @@ import enums.OperationTimelineType;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
-/**
- * Событие в хронологии операции.
- * Опциональный блок данных (0..*).
- */
+
 public class OperationTimeline {
 
     private LocalDateTime timestamp;
@@ -33,31 +30,6 @@ public class OperationTimeline {
                 type == OperationTimelineType.ENGAGEMENT;
     }
 
-    // Builder
-    public static class Builder {
-        private final OperationTimeline event = new OperationTimeline();
-
-        public Builder timestamp(LocalDateTime time) {
-            event.setTimestamp(time);
-            return this;
-        }
-
-        public Builder type(OperationTimelineType type) {
-            event.setType(type);
-            return this;
-        }
-
-        public Builder description(String desc) {
-            event.setDescription(desc);
-            return this;
-        }
-
-        public OperationTimeline build() {
-            return event;
-        }
-    }
-
-    // equals, hashCode, toString
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

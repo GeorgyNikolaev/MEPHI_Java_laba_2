@@ -6,10 +6,7 @@ import enums.WeatherCondition;
 
 import java.util.Objects;
 
-/**
- * Условия окружающей среды во время миссии.
- * Опциональный блок данных (0..1).
- */
+
 public class EnvironmentConditions {
 
     private WeatherCondition weather;
@@ -19,7 +16,6 @@ public class EnvironmentConditions {
 
     public EnvironmentConditions() {}
 
-    // Getters and Setters
     public WeatherCondition getWeather() { return weather; }
     public void setWeather(WeatherCondition weather) { this.weather = weather; }
 
@@ -49,36 +45,6 @@ public class EnvironmentConditions {
         return timeOfDay == TimeOfDay.NIGHT || timeOfDay == TimeOfDay.MIDNIGHT;
     }
 
-    // Builder
-    public static class Builder {
-        private final EnvironmentConditions conditions = new EnvironmentConditions();
-
-        public Builder weather(WeatherCondition weather) {
-            conditions.setWeather(weather);
-            return this;
-        }
-
-        public Builder timeOfDay(TimeOfDay time) {
-            conditions.setTimeOfDay(time);
-            return this;
-        }
-
-        public Builder visibility(VisibilityLevel level) {
-            conditions.setVisibility(level);
-            return this;
-        }
-
-        public Builder cursedEnergyDensity(Double density) {
-            conditions.setCursedEnergyDensity(density);
-            return this;
-        }
-
-        public EnvironmentConditions build() {
-            return conditions;
-        }
-    }
-
-    // equals, hashCode, toString
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

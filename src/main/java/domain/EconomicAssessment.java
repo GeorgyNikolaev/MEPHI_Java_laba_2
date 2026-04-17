@@ -2,10 +2,7 @@ package domain;
 
 import java.util.Objects;
 
-/**
- * Экономическая оценка ущерба от миссии.
- * Опциональный блок данных (0..1).
- */
+
 public class EconomicAssessment {
 
     private Long totalDamageCost;
@@ -17,7 +14,6 @@ public class EconomicAssessment {
 
     public EconomicAssessment() {}
 
-    // Getters and Setters
     public Long getTotalDamageCost() { return totalDamageCost; }
     public void setTotalDamageCost(Long totalDamageCost) { this.totalDamageCost = totalDamageCost; }
 
@@ -36,57 +32,6 @@ public class EconomicAssessment {
     public Boolean getInsuranceCovered() { return insuranceCovered; }
     public void setInsuranceCovered(Boolean insuranceCovered) { this.insuranceCovered = insuranceCovered; }
 
-    // Utility methods
-    public long calculateUncoveredDamage() {
-        long total = totalDamageCost != null ? totalDamageCost : 0;
-        long covered = (insuranceCovered != null && insuranceCovered) ? total : 0;
-        return total - covered;
-    }
-
-    public boolean hasDetailedBreakdown() {
-        return infrastructureDamage != null || commercialDamage != null || transportDamage != null;
-    }
-
-    // Builder
-    public static class Builder {
-        private final EconomicAssessment assessment = new EconomicAssessment();
-
-        public Builder totalDamage(Long cost) {
-            assessment.setTotalDamageCost(cost);
-            return this;
-        }
-
-        public Builder infrastructureDamage(Long cost) {
-            assessment.setInfrastructureDamage(cost);
-            return this;
-        }
-
-        public Builder commercialDamage(Long cost) {
-            assessment.setCommercialDamage(cost);
-            return this;
-        }
-
-        public Builder transportDamage(Long cost) {
-            assessment.setTransportDamage(cost);
-            return this;
-        }
-
-        public Builder recoveryDays(Integer days) {
-            assessment.setRecoveryEstimateDays(days);
-            return this;
-        }
-
-        public Builder insuranceCovered(Boolean covered) {
-            assessment.setInsuranceCovered(covered);
-            return this;
-        }
-
-        public EconomicAssessment build() {
-            return assessment;
-        }
-    }
-
-    // equals, hashCode, toString
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

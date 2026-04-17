@@ -1,8 +1,6 @@
 package enums;
 
-/**
- * Тип события в хронологии операции
- */
+
 public enum OperationTimelineType {
     DEPLOYMENT("Развертывание"),
     ENGAGEMENT("Контакт с противником"),

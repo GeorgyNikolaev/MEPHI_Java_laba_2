@@ -7,10 +7,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Оркестратор текстовых парсеров.
- * Автоматически определяет формат и делегирует работу.
- */
+
 public class TextMissionParser extends MissionParser {
 
     private final List<TextFormatHandler> handlers;
@@ -44,17 +41,13 @@ public class TextMissionParser extends MissionParser {
         }
     }
 
-    /**
-     * Интерфейс для обработчиков текстовых форматов
-     */
+
     private interface TextFormatHandler {
         boolean canHandle(String content, Path file);
         Map<String, Object> parse(String content, Path file) throws MissionParsingException;
     }
 
-    /**
-     * Обработчик INI-формата
-     */
+
     private static class IniFormatHandler implements TextFormatHandler {
         public boolean canHandle(String content, Path file) {
             return content.contains("[MISSION]") || content.contains("[CURSE]");
@@ -65,9 +58,7 @@ public class TextMissionParser extends MissionParser {
         }
     }
 
-    /**
-     * Обработчик Properties-формата
-     */
+
     private static class PropertiesFormatHandler implements TextFormatHandler {
         public boolean canHandle(String content, Path file) {
             return content.contains(".name:") || content.contains("[0].");
@@ -78,9 +69,7 @@ public class TextMissionParser extends MissionParser {
         }
     }
 
-    /**
-     * Обработчик Delimited-формата
-     */
+
     private static class DelimitedLogHandler implements TextFormatHandler {
         public boolean canHandle(String content, Path file) {
             return content.contains("|") && content.contains("MISSION_CREATED");

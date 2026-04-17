@@ -8,10 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-/**
- * Информация о поведении и активности противника во время миссии.
- * Опциональный блок данных (0..1).
- */
+
 public class EnemyActivity {
 
     private EnemyBehaviorType behaviorType;
@@ -93,60 +90,6 @@ public class EnemyActivity {
         }
     }
 
-    // Utility methods
-    public boolean hasAttackPatterns() {
-        return attackPatterns != null && !attackPatterns.isEmpty();
-    }
-
-    public boolean hasCountermeasures() {
-        return countermeasuresUsed != null && !countermeasuresUsed.isEmpty();
-    }
-
-    public boolean isHighRisk() {
-        return escalationRisk == EscalationRisk.HIGH ||
-                escalationRisk == EscalationRisk.CRITICAL;
-    }
-
-    // Builder pattern для удобного создания
-    public static class Builder {
-        private final EnemyActivity activity = new EnemyActivity();
-
-        public Builder behaviorType(EnemyBehaviorType type) {
-            activity.setBehaviorType(type);
-            return this;
-        }
-
-        public Builder mobility(MobilityLevel level) {
-            activity.setMobility(level);
-            return this;
-        }
-
-        public Builder escalationRisk(EscalationRisk risk) {
-            activity.setEscalationRisk(risk);
-            return this;
-        }
-
-        public Builder addTargetPriority(String priority) {
-            activity.addTargetPriority(priority);
-            return this;
-        }
-
-        public Builder addAttackPattern(String pattern) {
-            activity.addAttackPattern(pattern);
-            return this;
-        }
-
-        public Builder addCountermeasure(String measure) {
-            activity.addCountermeasure(measure);
-            return this;
-        }
-
-        public EnemyActivity build() {
-            return activity;
-        }
-    }
-
-    // equals, hashCode, toString
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

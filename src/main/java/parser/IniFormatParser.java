@@ -7,10 +7,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
 
-/**
- * Парсер INI-формата с корректной обработкой коллекций.
- * Секции [SORCERER], [TECHNIQUE] и т.д. автоматически маппятся на plural-ключи.
- */
 public class IniFormatParser extends MissionParser {
 
     @Override
@@ -78,9 +74,6 @@ public class IniFormatParser extends MissionParser {
         return result;
     }
 
-    /**
-     * Сохраняет секцию: либо как одиночный объект, либо как элемент коллекции
-     */
     private void saveSection(Map<String, Object> result,
                              Map<String, List<Map<String, String>>> collections,
                              String sectionName,

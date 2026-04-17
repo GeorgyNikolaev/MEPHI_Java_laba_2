@@ -154,15 +154,6 @@ public class DetailedReport implements MissionReporter {
         return ReportType.DETAILED;
     }
 
-    // Утилиты для безопасного вывода
-    private void appendBlock(StringBuilder sb, String title, Object block, java.util.function.Consumer<Object> contentWriter) {
-        if (block != null) {
-            sb.append("📦 ").append(title).append("\n");
-            contentWriter.accept(block);
-            sb.append("\n");
-        }
-    }
-
     private String formatEnum(Enum<?> e) {
         return e != null ? e.name().replace('_', ' ') : "N/A";
     }

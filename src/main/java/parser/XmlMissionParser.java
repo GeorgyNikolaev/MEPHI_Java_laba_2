@@ -8,10 +8,7 @@ import javax.xml.parsers.DocumentBuilderFactory;
 import java.nio.file.Path;
 import java.util.*;
 
-/**
- * Универсальный парсер XML.
- * Корректно обрабатывает списки: <sorcerers><sorcerer>...</sorcerer></sorcerers> → List
- */
+
 public class XmlMissionParser extends MissionParser {
 
     @Override
@@ -34,11 +31,7 @@ public class XmlMissionParser extends MissionParser {
         }
     }
 
-    /**
-     * Рекурсивно конвертирует элемент в Map или List
-     * Ключевое исправление: если элемент содержит только повторяющиеся дочерние элементы
-     * одного типа — возвращаем список напрямую, без лишней обёртки
-     */
+
     @SuppressWarnings("unchecked")
     private Object elementToMap(Element element) {
         NodeList children = element.getChildNodes();

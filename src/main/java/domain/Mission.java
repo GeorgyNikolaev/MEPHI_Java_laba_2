@@ -98,7 +98,6 @@ public class Mission {
     }
 
     // === Getters and Setters для расширяющих блоков ===
-
     public EconomicAssessment getEconomicAssessment() { return economicAssessment; }
     public void setEconomicAssessment(EconomicAssessment economicAssessment) {
         this.economicAssessment = economicAssessment;
@@ -109,7 +108,6 @@ public class Mission {
         this.civilianImpact = civilianImpact;
     }
 
-    // ← НОВОЕ: EnemyActivity
     public EnemyActivity getEnemyActivity() { return enemyActivity; }
     public void setEnemyActivity(EnemyActivity enemyActivity) {
         this.enemyActivity = enemyActivity;
@@ -161,8 +159,6 @@ public class Mission {
         this.statusEffects = statusEffects != null ? statusEffects : new ArrayList<>();
     }
 
-    // === Utility methods ===
-
     public boolean hasEnemyActivity() {
         return enemyActivity != null;
     }
@@ -174,8 +170,6 @@ public class Mission {
     public boolean hasTechniques() {
         return techniques != null && !techniques.isEmpty();
     }
-
-    // === equals, hashCode, toString ===
 
     @Override
     public boolean equals(Object o) {

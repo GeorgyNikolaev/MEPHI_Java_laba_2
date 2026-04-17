@@ -37,7 +37,7 @@ public class EnvironmentConditions {
     // Utility methods
     public boolean isLowVisibility() {
         return visibility == VisibilityLevel.POOR ||
-                visibility == VisibilityLevel.VERY_POOR ||
+                visibility == VisibilityLevel.LOW ||
                 visibility == VisibilityLevel.ZERO;
     }
 

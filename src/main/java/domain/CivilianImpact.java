@@ -1,7 +1,5 @@
 package domain;
 
-import enums.PublicExposureRisk;
-
 import java.util.Objects;
 
 /**
@@ -13,7 +11,6 @@ public class CivilianImpact {
     private Integer evacuated;
     private Integer injured;
     private Integer missing;
-    private PublicExposureRisk publicExposureRisk;
 
     public CivilianImpact() {}
 
@@ -27,11 +24,6 @@ public class CivilianImpact {
     public Integer getMissing() { return missing; }
     public void setMissing(Integer missing) { this.missing = missing; }
 
-    public PublicExposureRisk getPublicExposureRisk() { return publicExposureRisk; }
-    public void setPublicExposureRisk(PublicExposureRisk publicExposureRisk) {
-        this.publicExposureRisk = publicExposureRisk;
-    }
-
     // Utility methods
     public boolean hasCasualties() {
         return (injured != null && injured > 0) || (missing != null && missing > 0);
@@ -43,11 +35,6 @@ public class CivilianImpact {
         if (injured != null) total += injured;
         if (missing != null) total += missing;
         return total;
-    }
-
-    public boolean isHighExposureRisk() {
-        return publicExposureRisk == PublicExposureRisk.HIGH ||
-                publicExposureRisk == PublicExposureRisk.CRITICAL;
     }
 
     // Builder
@@ -69,11 +56,6 @@ public class CivilianImpact {
             return this;
         }
 
-        public Builder exposureRisk(PublicExposureRisk risk) {
-            impact.setPublicExposureRisk(risk);
-            return this;
-        }
-
         public CivilianImpact build() {
             return impact;
         }
@@ -87,13 +69,12 @@ public class CivilianImpact {
         CivilianImpact that = (CivilianImpact) o;
         return Objects.equals(evacuated, that.evacuated) &&
                 Objects.equals(injured, that.injured) &&
-                Objects.equals(missing, that.missing) &&
-                publicExposureRisk == that.publicExposureRisk;
+                Objects.equals(missing, that.missing);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(evacuated, injured, missing, publicExposureRisk);
+        return Objects.hash(evacuated, injured, missing);
     }
 
     @Override
@@ -102,7 +83,6 @@ public class CivilianImpact {
                 "evacuated=" + evacuated +
                 ", injured=" + injured +
                 ", missing=" + missing +
-                ", exposureRisk=" + publicExposureRisk +
                 '}';
     }
 }

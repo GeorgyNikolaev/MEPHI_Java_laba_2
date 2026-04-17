@@ -14,8 +14,10 @@ public class ReportFactory {
     }
 
     private void registerDefaultReporters() {
-        reporters.put(ReportType.SUMMARY, new SummaryReport());
-        reporters.put(ReportType.DETAILED, new DetailedReport());
+        registerReporter(ReportType.SUMMARY, new SummaryReport());
+        registerReporter(ReportType.DETAILED, new DetailedReport());
+        registerReporter(ReportType.RISK, new RiskReport());
+        registerReporter(ReportType.STATISTICAL, new StatisticalReport());
         // Можно добавить RiskReport и StatisticalReport
     }
 

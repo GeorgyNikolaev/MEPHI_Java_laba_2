@@ -5,7 +5,7 @@ public enum VisibilityLevel {
     GOOD("Хорошая"),
     MODERATE("Умеренная"),
     POOR("Плохая"),
-    VERY_POOR("Очень плохая"),
+    LOW("Очень плохая"),
     ZERO("Нулевая"),
     UNKNOWN("Неизвестно");
 

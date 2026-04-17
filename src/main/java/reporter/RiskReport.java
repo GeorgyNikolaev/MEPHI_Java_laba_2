@@ -60,10 +60,6 @@ public class RiskReport implements MissionReporter {
         // 4. Гражданские риски
         CivilianImpact civ = mission.getCivilianImpact();
         if (civ != null) {
-            if (civ.getPublicExposureRisk() == PublicExposureRisk.HIGH || civ.getPublicExposureRisk() == PublicExposureRisk.CRITICAL) {
-                risks.add(new RiskFactor("Риск раскрытия магического мира", formatEnum(civ.getPublicExposureRisk()), 3,
-                        "Требует немедленного применения мемориальных техник"));
-            }
             if ((civ.getInjured() != null && civ.getInjured() > 5) || (civ.getMissing() != null && civ.getMissing() > 0)) {
                 risks.add(new RiskFactor("Потери среди гражданских", "Высокие", 3,
                         "Необходима эвакуация и медицинское сопровождение"));
@@ -90,10 +86,6 @@ public class RiskReport implements MissionReporter {
 
         if (mission.getEnemyActivity() != null && mission.getEnemyActivity().getMobility() == MobilityLevel.HIGH) {
             sb.append("• Развернуть мобильные группы перехвата\n");
-        }
-        if (mission.getCivilianImpact() != null && mission.getCivilianImpact().getPublicExposureRisk() != null &&
-                mission.getCivilianImpact().getPublicExposureRisk().ordinal() >= PublicExposureRisk.MEDIUM.ordinal()) {
-            sb.append("• Активировать протокол сокрытия следов\n");
         }
         if (mission.getEnvironmentConditions() != null && mission.getEnvironmentConditions().getVisibility() != null &&
                 mission.getEnvironmentConditions().getVisibility().ordinal() >= VisibilityLevel.POOR.ordinal()) {

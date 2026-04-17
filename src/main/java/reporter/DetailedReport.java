@@ -92,6 +92,20 @@ public class DetailedReport implements MissionReporter {
                 sb.append("Паттерны атак  :\n");
                 enemy.getAttackPatterns().forEach(p -> sb.append("  - ").append(p).append("\n"));
             }
+            if (!enemy.getCountermeasuresUsed().isEmpty()) {
+                sb.append("Контрмеры      :\n");
+                enemy.getCountermeasuresUsed().forEach(m-> sb.append("  - ").append(m).append("\n"));
+            }
+            sb.append("\n");
+        }
+
+        List<EnemyAction> enemyActions = mission.getEnemyActions();
+        if (enemyActions != null && !enemyActions.isEmpty()) {
+            sb.append("\uD83D\uDC63️ ДЕЙСТВИЯ ПРОТИВНИКА\n");
+            enemyActions.forEach(event -> {
+                sb.append("• ").append(event != null ? event.getName() : "Неизвестно")
+                        .append(" [").append(formatEnum(event != null ? event.getType() : null)).append("]\n");
+            });
             sb.append("\n");
         }
 
@@ -101,7 +115,6 @@ public class DetailedReport implements MissionReporter {
             if (civ.getEvacuated() != null) sb.append("Эвакуировано   : ").append(civ.getEvacuated()).append("\n");
             if (civ.getInjured() != null) sb.append("Пострадавшие   : ").append(civ.getInjured()).append("\n");
             if (civ.getMissing() != null) sb.append("Пропавшие      : ").append(civ.getMissing()).append("\n");
-            sb.append("Риск раскрытия : ").append(formatEnum(civ.getPublicExposureRisk())).append("\n");
             sb.append("\n");
         }
 

@@ -32,7 +32,7 @@ public class DelimitedLogParser extends MissionParser {
         List<Map<String, String>> timeline = new ArrayList<>();
         List<Map<String, String>> sorcerers = new ArrayList<>();
         List<Map<String, String>> techniques = new ArrayList<>();
-        List<String> enemyActions = new ArrayList<>();
+        List<Map<String, String>> enemyActions = new ArrayList<>();
 
         Map<String, String> curse = new HashMap<>();
         Map<String, String> civilianImpact = new HashMap<>();
@@ -104,11 +104,11 @@ public class DelimitedLogParser extends MissionParser {
         return event;
     }
 
-    private String parseEnemyAction(String[] parts) {
-        if (parts.length >= 3) {
-            return parts[1] + ": " + parts[2];
-        }
-        return parts.length >= 2 ? parts[1] : "";
+    private Map<String, String> parseEnemyAction(String[] parts) {
+        Map<String, String> action = new HashMap<>();
+        if (parts.length >= 2) action.put("type", parts[1]);
+        if (parts.length >= 3) action.put("name", parts[2]);
+        return action;
     }
 
     private void parseCivilianImpact(Map<String, String> impact, String[] parts) {

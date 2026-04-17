@@ -9,8 +9,10 @@ public enum OperationTimelineType {
     TECHNIQUE_USED("Применение техники"),
     CASUALTY("Потери"),
     EVACUATION("Эвакуация"),
+    CIVILIAN_EVACUATION("Эвакуация гражданских"),
     CONTAINMENT("Сдерживание"),
     EXFILTRATION("Завершение операции"),
+    DETECTION("Обнаружение"),
     UNKNOWN("Неизвестно");
 
     private final String description;

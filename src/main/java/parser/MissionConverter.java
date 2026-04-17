@@ -44,6 +44,9 @@ public class MissionConverter {
         EnemyActivity enemyActivity = parseEnemyActivity(data);
         mission.setEnemyActivity(enemyActivity);
 
+        List<EnemyAction> enemyActions = parseEnemyActions(data);
+        mission.setEnemyActions(enemyActions);
+
         EconomicAssessment economicAssessment = parseEconomicAssessment(data);
         mission.setEconomicAssessment(economicAssessment);
 
@@ -188,6 +191,28 @@ public class MissionConverter {
     }
 
     @SuppressWarnings("unchecked")
+    private static List<EnemyAction> parseEnemyActions(
+            Map<String, Object> data) throws MissionParsingException {
+
+        List<EnemyAction> enemyActions = new ArrayList<>();
+
+        Object enemyActionsObj = getWithPluralFallback(data, "enemyActions");
+        if (enemyActionsObj instanceof List) {
+            List<Map<String, Object>> enemyActionsList = (List<Map<String, Object>>) enemyActionsObj;
+
+            for (Map<String, Object> enemyActionData : enemyActionsList) {
+                EnemyAction enemyAction = new EnemyAction();
+                enemyAction.setType(getEnemyActionType(enemyActionData, "type", true));
+                enemyAction.setName(getString(enemyActionData, "name", true));
+
+                enemyActions.add(enemyAction);
+            }
+        }
+
+        return enemyActions;
+    }
+
+    @SuppressWarnings("unchecked")
     private static EconomicAssessment parseEconomicAssessment(Map<String, Object> data) throws MissionParsingException {
         Map<String, Object> econData = getMap(data, "economicAssessment");
         if (econData == null) return null;
@@ -224,17 +249,11 @@ public class MissionConverter {
         impact.setInjured(getInteger(impactData, "injured", false));
         impact.setMissing(getInteger(impactData, "missing", false));
 
-        // Enum поле
-        String exposureRaw = getString(impactData, "publicExposureRisk", false);
-        if (exposureRaw != null) {
-            impact.setPublicExposureRisk(PublicExposureRisk.fromString(exposureRaw));
-        }
-
         return impact;
     }
 
     private static EnvironmentConditions parseEnvironmentConditions(Map<String, Object> data) throws MissionParsingException {
-        Map<String, Object> envData = getMap(data, "environmentConditions");
+        Map<String, Object> envData = getMap(data, "environment");
         if (envData == null) return null;
 
         EnvironmentConditions conditions = new EnvironmentConditions();
@@ -547,6 +566,18 @@ public class MissionConverter {
             return TechniqueType.valueOf(value.trim());
         } catch (Exception e) {
             throw new MissionParsingException("Неверное значение TechniqueType: " + value);
+        }
+    }
+
+    private static EnemyActionType getEnemyActionType(Map<String, Object> data, String key, boolean required)
+            throws MissionParsingException {
+        String value = getString(data, key, required);
+        if (value == null) return null;
+
+        try {
+            return EnemyActionType.valueOf(value.trim());
+        } catch (Exception e) {
+            throw new MissionParsingException("Неверное значение EnemyActionType: " + value);
         }
     }
 

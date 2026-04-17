@@ -30,6 +30,7 @@ public class Mission {
     private EnemyActivity enemyActivity;  // ← НОВОЕ ПОЛЕ
     private EnvironmentConditions environmentConditions;
     private List<OperationTimeline> operationTimeline;
+    private List<EnemyAction> enemyActions;
 
     // === Метаданные ===
     private List<String> operationTags;
@@ -48,6 +49,7 @@ public class Mission {
         this.supportUnits = new ArrayList<>();
         this.recommendations = new ArrayList<>();
         this.notes = new ArrayList<>();
+        this.enemyActions = new ArrayList<>();
         this.artifactsRecovered = new ArrayList<>();
         this.evacuationZones = new ArrayList<>();
         this.statusEffects = new ArrayList<>();
@@ -85,6 +87,14 @@ public class Mission {
     public List<TechniqueUsage> getTechniques() { return techniques; }
     public void setTechniques(List<TechniqueUsage> techniques) {
         this.techniques = techniques != null ? techniques : new ArrayList<>();
+    }
+
+    public List<EnemyAction> getEnemyActions() {
+        return enemyActions;
+    }
+
+    public void setEnemyActions(List<EnemyAction> enemyActions) {
+        this.enemyActions = enemyActions;
     }
 
     // === Getters and Setters для расширяющих блоков ===

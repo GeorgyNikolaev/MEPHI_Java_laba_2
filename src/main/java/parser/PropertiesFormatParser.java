@@ -16,14 +16,9 @@ import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-public class PropertiesFormatParser extends TextFormatParser {
+public class PropertiesFormatParser extends MissionParser {
 
     private static final Pattern INDEXED_KEY = Pattern.compile("^(\\w+)\\[(\\d+)\\]\\.(.+)$");
-
-    @Override
-    public boolean supports(String content) {
-        return content.contains("curse.name") || content.contains("sorcerer[0]");
-    }
 
     @Override
     public Map<String, Object> parseToMap(Path file) throws MissionParsingException {
